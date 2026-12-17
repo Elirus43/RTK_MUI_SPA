@@ -1,0 +1,169 @@
+'use client';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Paper from '@mui/material/Paper';
+import {Movie} from "@/lib/features/movies/movieApiSlice";
+import {Button} from "@mui/material";
+import ConfirmDialog from "@/app/(DashboardLayout)/components/shared/ConfirmDialog";
+import * as React from "react";
+import useConfirmDialog from "@/app/(DashboardLayout)/components/shared/useConfirmDialog";
+import {useRef} from "react";
+
+function createData(
+    name: string,
+    calories: number,
+    fat: number,
+    carbs: number,
+    protein: number,
+) {
+    return { name, calories, fat, carbs, protein };
+}
+
+const movies:Movie[] = [
+    {
+        "_id": "6a4e01a1c27dcdbb9cd47b94",
+        "title": "The Dark Knight",
+        "director": {
+            "name": "Christopher Nolan",
+            "phoneNo": "099912",
+            "_id": "6a4e01a2c27dcdbb9cd47b95"
+        },
+        "year": 2016,
+        "genre": [
+            "Adventure",
+            "Action"
+        ],
+
+    },
+    {
+        "_id": "6a4e1dbec27dcdbb9cd47b9a",
+        "title": "Inception",
+        "director": {
+            "name": "Christopher Nolan",
+            "phoneNo": "099912",
+            "_id": "6a4e1dbec27dcdbb9cd47b9b"
+        },
+        "year": 2020,
+        "genre": [
+            "Adventure",
+            "Mystery"
+        ],
+
+    },
+    {
+        "_id": "6a4e1df7c27dcdbb9cd47b9c",
+        "title": "The Odyssey",
+        "director": {
+            "name": "Christopher Nolan",
+            "phoneNo": "099912",
+            "_id": "6a4e1df7c27dcdbb9cd47b9d"
+        },
+        "year": 2018,
+        "genre": [
+            "Adventure",
+            "Mystery"
+        ],
+
+    },
+    {
+        "_id": "6a52162a10fde41e0be79612",
+        "title": "The Terminator 1",
+        "director": {
+            "name": "Christopher Nolan",
+            "phoneNo": "099912",
+            "_id": "6a52162a10fde41e0be79613"
+        },
+        "year": 2018,
+        "genre": [
+            "Adventure",
+            "Action"
+        ],
+
+    },
+    {
+        "_id": "6a52163a10fde41e0be79614",
+        "title": "The Terminator 2",
+        "director": {
+            "name": "Christopher Nolan",
+            "phoneNo": "099912",
+            "_id": "6a52163a10fde41e0be79615"
+        },
+        "year": 2019,
+        "genre": [
+            "Adventure",
+            "Action"
+        ],
+
+    }
+]
+
+const rows = [
+    createData('Frozen yoghurt', 159, 6.0, 24, 4.0),
+    createData('Ice cream sandwich', 237, 9.0, 37, 4.3),
+    createData('Eclair', 262, 16.0, 24, 6.0),
+    createData('Cupcake', 305, 3.7, 67, 4.3),
+    createData('Gingerbread', 356, 16.0, 49, 3.9),
+];
+
+export default function MovieList() {
+    const {open, setOpen, handleClose} = useConfirmDialog();
+
+    const movieToDeleteRef = useRef<Movie|undefined>(undefined);
+
+    const onDeleteConfirm = () => {
+        console.log("Delete Confirm ", movieToDeleteRef.current);
+    }
+    const handleShowDeleteDlg = (movie: Movie) => {
+        movieToDeleteRef.current = movie;
+        setOpen(true);
+    }
+    return (
+        <div>
+            <ConfirmDialog title={"Delete Movie"}
+                           content ={"Are you sure Delete this Movie?"}
+                           open={open}
+                            onConfirm={onDeleteConfirm}
+                           handleClose={handleClose} />
+            <TableContainer component={Paper}>
+                <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                    <TableHead>
+                        <TableRow>
+                            <TableCell component="th">Title</TableCell>
+                            <TableCell align="right" component="th" sx={{fontWeight: "bold"}}>Director</TableCell>
+                            <TableCell align="right" component="th" sx={{fontWeight: "bold"}}>Year</TableCell>
+                            <TableCell align="right" component="th" sx={{fontWeight: "bold"}}>Genre</TableCell>
+                            <TableCell align="right" component="th" sx={{fontWeight: "bold"}}>Action</TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {movies.map((movie) => (
+                            <TableRow
+                                key={movie._id}
+                                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                            >
+                                <TableCell component="th" scope="row">
+                                    {movie.title}
+                                </TableCell>
+                                <TableCell align="right">{movie.director.name}</TableCell>
+                                <TableCell align="right">{movie.year}</TableCell>
+                                <TableCell align="right">{movie.genre}</TableCell>
+                                <TableCell align="right">
+                                    <Button variant="contained" type="button">Edit</Button>
+                                    &nbsp;
+                                    <Button variant="contained" type="button" onClick={() => handleShowDeleteDlg(movie)}>Delete</Button>
+                                    &nbsp;
+                                    <Button variant="contained" type="button">Details</Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+        </div>
+
+    );
+}
