@@ -9,19 +9,10 @@ import Paper from '@mui/material/Paper';
 import {Movie} from "@/lib/features/movies/movieApiSlice";
 import {Button} from "@mui/material";
 import ConfirmDialog from "@/app/(DashboardLayout)/components/shared/ConfirmDialog";
+import MovieDlg from "@/app/(DashboardLayout)/movies/components/MovieDlg";
 import * as React from "react";
-import useConfirmDialog from "@/app/(DashboardLayout)/components/shared/useConfirmDialog";
+import useDialog from "@/app/(DashboardLayout)/components/hooks/useDialog";
 import {useRef} from "react";
-
-function createData(
-    name: string,
-    calories: number,
-    fat: number,
-    carbs: number,
-    protein: number,
-) {
-    return { name, calories, fat, carbs, protein };
-}
 
 const movies:Movie[] = [
     {
@@ -101,16 +92,8 @@ const movies:Movie[] = [
     }
 ]
 
-const rows = [
-    createData('Frozen yoghurt', 159, 6.0, 24, 4.0),
-    createData('Ice cream sandwich', 237, 9.0, 37, 4.3),
-    createData('Eclair', 262, 16.0, 24, 6.0),
-    createData('Cupcake', 305, 3.7, 67, 4.3),
-    createData('Gingerbread', 356, 16.0, 49, 3.9),
-];
-
 export default function MovieList() {
-    const {open, setOpen, handleClose} = useConfirmDialog();
+    const {open, setOpen, handleClose} = useDialog();   // for movieList
 
     const movieToDeleteRef = useRef<Movie|undefined>(undefined);
 
@@ -121,13 +104,26 @@ export default function MovieList() {
         movieToDeleteRef.current = movie;
         setOpen(true);
     }
+
+    const { open: movieDlgOpen,     // for movieDlg
+        setOpen: movieDlgSetOpen,
+        handleClose:movieDlgHandleClose} = useDialog();
+
+    const handleShowMovieDlg = () => {
+        movieDlgSetOpen(true);
+    }
+
     return (
         <div>
+            <Button variant="contained" type="button" onClick={handleShowMovieDlg}>New Movie</Button>
+
             <ConfirmDialog title={"Delete Movie"}
                            content ={"Are you sure Delete this Movie?"}
                            open={open}
                             onConfirm={onDeleteConfirm}
                            handleClose={handleClose} />
+            <MovieDlg open={movieDlgOpen} handleClose={movieDlgHandleClose} />
+
             <TableContainer component={Paper}>
                 <Table sx={{ minWidth: 650 }} aria-label="simple table">
                     <TableHead>
