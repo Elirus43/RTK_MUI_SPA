@@ -115,7 +115,7 @@ export default function MovieList() {
 
     return (
         <div>
-            <Button variant="contained" type="button" onClick={handleShowMovieDlg}>New Movie</Button>
+            <Button variant="contained" type="button" onClick={handleShowMovieDlg} sx={{ mb: 2 }}>New Movie</Button>
 
             <ConfirmDialog title={"Delete Movie"}
                            content ={"Are you sure Delete this Movie?"}

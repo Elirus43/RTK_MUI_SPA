@@ -20,7 +20,8 @@ export const MovieSchema = z.object({
         error: "Year must be a number",
     }),
 
-    genre: z.array(z.string()).min(1, "Genre cannot be empty")
+    genre: z.array(z.string()).optional(),
+        // .min(1, "Genre cannot be empty")
 
 
 });

@@ -34,61 +34,69 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
         handleSubmit,
         control,
         formState: { errors},
-    } = useForm<MovieFormData>({resolver: zodResolver(MovieSchema)});
-    const onSubmit = handleSubmit((data: MovieFormData) => console.log("Login Data ", data));
+    } = useForm<MovieFormData>({resolver: zodResolver(MovieSchema), mode:"onChange" });
+    const onSubmit = handleSubmit((data: MovieFormData) => console.log("Movie Data ", data));
 
     return (
         <React.Fragment>
-            <Dialog open={open} onClose={handleClose}>
-                <DialogTitle>Subscribe</DialogTitle>
+            <Dialog open={open} onClose={handleClose} fullWidth={true}>
+                <DialogTitle>Movie Entry</DialogTitle>
                 <DialogContent>
                     <DialogContentText>
                         New Movie
                     </DialogContentText>
                     <form onSubmit={onSubmit}>
                         <div>
-                            <TextField
+                            <input
                                 label="_id"
                                 type={"hidden"}
                                 fullWidth
                                 margin="normal"
                                 {...register("_id")}
                             />
-                            <TextField
-                                label="Username"
-                                fullWidth
-                                margin="normal"
-                                {...register("username")}
-                                error={!!errors.username}
-                                helperText={errors.username?.message}
-                            />
-                            <p>{errors.username?.message}</p>
                         </div>
 
                         <div>
                             <TextField
-                                label="Password"
+                                label="Title"
                                 fullWidth
                                 margin="normal"
-                                type="password"
-                                {...register("password")}
-                                error={!!errors.password}
-                                helperText={errors.password?.message}
+                                {...register("title")}
+                                error={!!errors.title}
+                                helperText={errors.title?.message}
                             />
-                            <p>{errors.password?.message}</p>
                         </div>
 
                         <div>
-                            <Button type="submit" variant={'contained'}>Submit</Button>
+                            <TextField
+                                label="Director"
+                                fullWidth
+                                margin="normal"
+                                {...register("director.name")}
+                                error={!!errors.director?.name}
+                                helperText={errors.director?.name?.message}
+                            />
                         </div>
+
+                        <div>
+                            <TextField
+                                label="Year"
+                                fullWidth
+                                margin="normal"
+                                {...register("year")}
+                                error={!!errors.year}
+                                helperText={errors.year?.message}
+                            />
+                        </div>
+
+                        <DialogActions>
+                            <Button onClick={handleClose}>Cancel</Button>
+                            <Button type="submit">
+                                Save
+                            </Button>
+                        </DialogActions>
                     </form>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleClose}>Cancel</Button>
-                    <Button type="submit" form="subscription-form">
-                        Subscribe
-                    </Button>
-                </DialogActions>
             </Dialog>
         </React.Fragment>)
 }
