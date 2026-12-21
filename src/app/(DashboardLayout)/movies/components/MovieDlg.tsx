@@ -7,7 +7,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
 import * as React from "react";
-import {TextField} from "@mui/material";
+import {Box, TextField} from "@mui/material";
 import {MovieFormData, MovieSchema} from "@/lib/schema/movieSchema";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useFieldArray, useForm} from "react-hook-form";
@@ -36,24 +36,31 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
         formState: { errors},
     } = useForm<MovieFormData>({resolver: zodResolver(MovieSchema),
                                 mode:"onChange",
-                                defaultValues: {genre: [{value:""}]} });
+                                defaultValues: {genre: []} });
 
-    const {fields, append, remove} = useFieldArray({
+    const {fields:genreFields, append, remove} = useFieldArray({
         control,
         name: "genre"
     })
 
-    const onSubmit = handleSubmit((data: MovieFormData) => console.log("Movie Data ", data));
+    const onSubmit = (data: MovieFormData) => console.log("Movie Data ", data);
+    const onError = (errors: any) => console.log('Validation Failed ', errors);
+    // console.log("Errors ",errors);
+
+    const addGenreHandler = ()=>{
+        append({
+            value:""
+        });
+    }
 
     return (
         <React.Fragment>
             <Dialog open={open} onClose={handleClose} fullWidth={true}>
                 <DialogTitle>Movie Entry</DialogTitle>
                 <DialogContent>
-                    <DialogContentText>
-                        New Movie
-                    </DialogContentText>
-                    <form onSubmit={onSubmit}>
+
+                    <form onSubmit={handleSubmit(onSubmit,onError)}>
+                        <Box>
                         <div>
                             <input
                                 type={"hidden"}
@@ -94,19 +101,32 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
                             />
                         </div>
 
-                        <div>
-                            {
-                            fields.map((gf, index) => <TextField
-                                key={index}
-                            label="Genre"
-                            fullWidth
-                            margin="normal"
-                            {...register(`genre.${index}.value`)}
-                            error={!!errors.genre?.[index]?.value}
-                            helperText={errors.genre?.[index]?.value?.message}
-                        />)
-                            }
-                        </div>
+                            <div>
+                                {
+                                    genreFields.map((gf,index)=><Box
+                                        key={index}
+                                        sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                                        <TextField
+                                            key={index}
+                                            label="Genre"
+                                            size="medium"
+                                            margin="normal"
+                                            {...register(`genre.${index}.value`)}
+                                            error={!!errors.genre?.[index]?.value}
+                                            helperText={errors.genre?.[index]?.value?.message}
+                                        />
+                                        <Button onClick={()=>remove(index)} type={"button"}
+                                                variant={"contained"}
+                                                size="medium"
+                                                color="error"
+                                                sx={{ height: '40px' }}>Remove</Button>
+                                    </Box> )
+                                }
+
+                            </div>
+                            <div>
+                                <Button onClick={addGenreHandler} type={"button"} variant={"contained"}>Add Genre</Button>
+                            </div>
 
                         <DialogActions>
                             <Button onClick={handleClose}>Cancel</Button>
@@ -114,6 +134,7 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
                                 Save
                             </Button>
                         </DialogActions>
+                        </Box>
                     </form>
                 </DialogContent>
             </Dialog>
