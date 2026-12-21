@@ -12,6 +12,7 @@ import {MovieFormData, MovieSchema} from "@/lib/schema/movieSchema";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useFieldArray, useForm} from "react-hook-form";
 import {Movie} from "@/lib/features/movies/movieApiSlice";
+import {useEffect} from "react";
 
 
 interface MovieDlgProps {
@@ -28,6 +29,17 @@ export default function MovieDlg({open, handleClose, movieToEdit} : MovieDlgProp
         defaultGenre = movieToEdit?.genre.map( gen => ({value:gen}));
     }
 
+    let defaultMovieValue = {
+        _id: movieToEdit?._id?? "",
+        title: movieToEdit?.title?? "",
+        year: movieToEdit?.year?? 0,
+        director: {
+            _id: movieToEdit?.director?._id?? "",
+            name: movieToEdit?.director?.name?? ""
+        },
+        genre: defaultGenre
+    }
+
     const {
         register,
         handleSubmit,
@@ -36,16 +48,15 @@ export default function MovieDlg({open, handleClose, movieToEdit} : MovieDlgProp
         formState: { errors},
     } = useForm<MovieFormData>({resolver: zodResolver(MovieSchema),
                                 mode:"onChange",
-                                defaultValues: {_id: movieToEdit?._id?? "",
-                                                title: movieToEdit?.title?? "",
-                                                year: movieToEdit?.year?? 0,
-                                                director: {
-                                                    _id: movieToEdit?.director?._id?? "",
-                                                    name: movieToEdit?.director?.name?? ""
-                                                },
-                                                genre: defaultGenre
-        }
+                                defaultValues: defaultMovieValue
     });
+
+    useEffect(() => {
+        console.log('MovieDlg useEffect ', movieToEdit);
+
+        console.log("Default value ", defaultMovieValue);
+        reset(defaultMovieValue);
+    }, [movieToEdit]);
 
     const {fields:genreFields, append, remove} = useFieldArray({
         control,

@@ -13,6 +13,7 @@ import MovieDlg from "@/app/(DashboardLayout)/movies/components/MovieDlg";
 import * as React from "react";
 import useDialog from "@/app/(DashboardLayout)/components/hooks/useDialog";
 import {useRef} from "react";
+import {underline} from "next/dist/lib/picocolors";
 
 const movies:Movie[] = [
     {
@@ -96,6 +97,7 @@ export default function MovieList() {
     const {open, setOpen, handleClose} = useDialog();   // for movieList
 
     const movieToDeleteRef = useRef<Movie|undefined>(undefined);
+    const movieToEditeRef = useRef<Movie|undefined>(undefined);
 
     const onDeleteConfirm = () => {
         console.log("Delete Confirm ", movieToDeleteRef.current);
@@ -105,7 +107,7 @@ export default function MovieList() {
         setOpen(true);
     }
 
-    const { open: movieDlgOpen,     // for movieDlg
+    const { open:movieDlgOpen,     // for movieDlg
         setOpen: movieDlgSetOpen,
         handleClose:movieDlgHandleClose} = useDialog();
 
@@ -113,16 +115,27 @@ export default function MovieList() {
         movieDlgSetOpen(true);
     }
 
+    const newMovieHandler = () => {
+        movieToEditeRef.current = undefined;
+        movieDlgSetOpen(true);
+    }
+
+    const editHandler = (movie: Movie) => {
+        console.log("Movie to Edit ", movie);
+        movieToEditeRef.current = movie;
+        movieDlgSetOpen(true);
+    }
+
     return (
         <div>
-            <Button variant="contained" type="button" onClick={handleShowMovieDlg} sx={{ mb: 2 }}>New Movie</Button>
+            <MovieDlg open={movieDlgOpen} handleClose={movieDlgHandleClose} movieToEdit={movieToEditeRef.current}/>
+            <Button variant="contained" type="button" onClick={newMovieHandler} sx={{ mb: 2 }}>New Movie</Button>
 
             <ConfirmDialog title={"Delete Movie"}
                            content ={"Are you sure Delete this Movie?"}
                            open={open}
                             onConfirm={onDeleteConfirm}
                            handleClose={handleClose} />
-            <MovieDlg open={movieDlgOpen} handleClose={movieDlgHandleClose} />
 
             <TableContainer component={Paper}>
                 <Table sx={{ minWidth: 650 }} aria-label="simple table">
@@ -146,9 +159,9 @@ export default function MovieList() {
                                 </TableCell>
                                 <TableCell align="right">{movie.director.name}</TableCell>
                                 <TableCell align="right">{movie.year}</TableCell>
-                                <TableCell align="right">{movie.genre}</TableCell>
+                                <TableCell align="right">{movie.genre.toString()}</TableCell>
                                 <TableCell align="right">
-                                    <Button variant="contained" type="button">Edit</Button>
+                                    <Button variant="contained" type="button" onClick={() => editHandler(movie)}>Edit</Button>
                                     &nbsp;
                                     <Button variant="contained" type="button" onClick={() => handleShowDeleteDlg(movie)}>Delete</Button>
                                     &nbsp;
