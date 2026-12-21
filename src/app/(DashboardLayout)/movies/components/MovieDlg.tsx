@@ -10,7 +10,7 @@ import * as React from "react";
 import {TextField} from "@mui/material";
 import {MovieFormData, MovieSchema} from "@/lib/schema/movieSchema";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {useForm} from "react-hook-form";
+import {useFieldArray, useForm} from "react-hook-form";
 
 
 interface MovieDlgProps {
@@ -34,7 +34,15 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
         handleSubmit,
         control,
         formState: { errors},
-    } = useForm<MovieFormData>({resolver: zodResolver(MovieSchema), mode:"onChange" });
+    } = useForm<MovieFormData>({resolver: zodResolver(MovieSchema),
+                                mode:"onChange",
+                                defaultValues: {genre: [{value:""}]} });
+
+    const {fields, append, remove} = useFieldArray({
+        control,
+        name: "genre"
+    })
+
     const onSubmit = handleSubmit((data: MovieFormData) => console.log("Movie Data ", data));
 
     return (
@@ -48,10 +56,7 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
                     <form onSubmit={onSubmit}>
                         <div>
                             <input
-                                label="_id"
                                 type={"hidden"}
-                                fullWidth
-                                margin="normal"
                                 {...register("_id")}
                             />
                         </div>
@@ -89,9 +94,23 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
                             />
                         </div>
 
+                        <div>
+                            {
+                            fields.map((gf, index) => <TextField
+                                key={index}
+                            label="Genre"
+                            fullWidth
+                            margin="normal"
+                            {...register(`genre.${index}.value`)}
+                            error={!!errors.genre?.[index]?.value}
+                            helperText={errors.genre?.[index]?.value?.message}
+                        />)
+                            }
+                        </div>
+
                         <DialogActions>
                             <Button onClick={handleClose}>Cancel</Button>
-                            <Button type="submit">
+                            <Button type="submit" variant="contained" color="primary">
                                 Save
                             </Button>
                         </DialogActions>
