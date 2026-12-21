@@ -11,32 +11,41 @@ import {Box, TextField} from "@mui/material";
 import {MovieFormData, MovieSchema} from "@/lib/schema/movieSchema";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useFieldArray, useForm} from "react-hook-form";
+import {Movie} from "@/lib/features/movies/movieApiSlice";
 
 
 interface MovieDlgProps {
     open: boolean,
     handleClose: () => void,
+    movieToEdit?: Movie;
 }
 
-export default function MovieDlg({open, handleClose} : MovieDlgProps)
+export default function MovieDlg({open, handleClose, movieToEdit} : MovieDlgProps)
 {
-    // const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
-    //     event.preventDefault();
-    //     const formData = new FormData(event.currentTarget);
-    //     const formJson = Object.fromEntries((formData as any).entries());
-    //     const email = formJson.email;
-    //     console.log(email);
-    //     handleClose();
-    // };
+    let defaultGenre: Array<{value: string}> = [];
+    if(movieToEdit?.genre)
+    {
+        defaultGenre = movieToEdit?.genre.map( gen => ({value:gen}));
+    }
 
     const {
         register,
         handleSubmit,
+        reset,
         control,
         formState: { errors},
     } = useForm<MovieFormData>({resolver: zodResolver(MovieSchema),
                                 mode:"onChange",
-                                defaultValues: {genre: []} });
+                                defaultValues: {_id: movieToEdit?._id?? "",
+                                                title: movieToEdit?.title?? "",
+                                                year: movieToEdit?.year?? 0,
+                                                director: {
+                                                    _id: movieToEdit?.director?._id?? "",
+                                                    name: movieToEdit?.director?.name?? ""
+                                                },
+                                                genre: defaultGenre
+        }
+    });
 
     const {fields:genreFields, append, remove} = useFieldArray({
         control,
@@ -51,6 +60,11 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
         append({
             value:""
         });
+    }
+
+    const handleCancel = () => {
+        reset();
+        handleClose();
     }
 
     return (
@@ -129,7 +143,7 @@ export default function MovieDlg({open, handleClose} : MovieDlgProps)
                             </div>
 
                         <DialogActions>
-                            <Button onClick={handleClose}>Cancel</Button>
+                            <Button onClick={handleCancel}>Cancel</Button>
                             <Button type="submit" variant="contained" color="primary">
                                 Save
                             </Button>
