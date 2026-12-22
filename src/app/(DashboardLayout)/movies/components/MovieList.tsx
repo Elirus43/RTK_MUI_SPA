@@ -14,6 +14,7 @@ import * as React from "react";
 import useDialog from "@/app/(DashboardLayout)/components/hooks/useDialog";
 import {useRef} from "react";
 import {underline} from "next/dist/lib/picocolors";
+import {useRouter} from "next/navigation";
 
 const movies:Movie[] = [
     {
@@ -94,6 +95,7 @@ const movies:Movie[] = [
 ]
 
 export default function MovieList() {
+    const router = useRouter();
     const {open, setOpen, handleClose} = useDialog();   // for movieList
 
     const movieToDeleteRef = useRef<Movie|undefined>(undefined);
@@ -124,6 +126,11 @@ export default function MovieList() {
         console.log("Movie to Edit ", movie);
         movieToEditeRef.current = movie;
         movieDlgSetOpen(true);
+    }
+
+    const detailHandler = (movie: Movie) => {
+        console.log("Movie Detail ", movie);
+        router.push(`/movies/${movie._id}`);
     }
 
     return (
@@ -165,7 +172,7 @@ export default function MovieList() {
                                     &nbsp;
                                     <Button variant="contained" type="button" onClick={() => handleShowDeleteDlg(movie)}>Delete</Button>
                                     &nbsp;
-                                    <Button variant="contained" type="button">Details</Button>
+                                    <Button variant="contained" type="button" onClick={() => detailHandler(movie)}>Details</Button>
                                 </TableCell>
                             </TableRow>
                         ))}
