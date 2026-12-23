@@ -3,10 +3,15 @@ import DashboardCard from "@/app/(DashboardLayout)/components/shared/DashboardCa
 import PageContainer from "@/app/(DashboardLayout)/components/container/PageContainer";
 import {useParams} from "next/navigation";
 import MovieDetailsUI from "@/app/(DashboardLayout)/movies/components/MovieDetailsUI";
-import { Grid } from "@mui/material";
+import {Button, Grid} from "@mui/material";
 import {Review} from "@/lib/features/reviews/reviewApiSlice";
 import {Movie} from "@/lib/features/movies/movieApiSlice";
 import ReviewUI from "@/app/(DashboardLayout)/movies/components/ReviewUI";
+import * as React from "react";
+import ReviewDlg from "@/app/(DashboardLayout)/movies/components/ReviewDlg";
+import ConfirmDialog from "@/app/(DashboardLayout)/components/shared/ConfirmDialog";
+import {useEffect, useRef} from "react";
+import useDialog from "@/app/(DashboardLayout)/components/hooks/useDialog";
 
 const movie:Movie =
     {
@@ -29,19 +34,19 @@ const reviews:Review[] = [
         {
             "_id": "6a55298fda484112b33a65ac",
             "movie": "6a4e01a1c27dcdbb9cd47b84",
-            "rating": 8.9,
+            "rating": 5,
             "review": "The best batman movie",
         },
         {
             "_id": "6a5542fc75786b87a170efac",
             "movie": "6a4e1dbec27dcdbb9cd47b9a",
-            "rating": 7.8,
+            "rating": 4,
             "review": "What a interesting movie",
         },
         {
             "_id": "6a55e3fda341ac64b5238b63",
             "movie": "6a4e1df7c27dcdbb9cd47b9c",
-            "rating": 6.5,
+            "rating": 2,
             "review": "Original Troy is better",
         },
         {
@@ -55,6 +60,33 @@ const reviews:Review[] = [
 export default function MovieDetailPage() {
     const params = useParams(); // client side params requesting
 
+    const reviewToDeleteRef = useRef<Review|undefined>(undefined);
+    const reviewToEditRef = useRef<Review|undefined>(undefined);
+
+    const {open, setOpen, handleClose} = useDialog();
+    const { open:reviewDlgOpen,
+        setOpen: reviewDlgSetOpen,
+        handleClose:reviewDlgHandleClose} = useDialog();
+
+    const onDeleteConfirm = () => {
+        console.log("Delete Confirm ", reviewToDeleteRef.current);
+    }
+    const handleShowDeleteDlg = (review:Review) => {
+        reviewToDeleteRef.current = review;
+        setOpen(true);
+    }
+    const editHandler = (review: Review) => {
+        console.log("Review to Edit ", review);
+        reviewToEditRef.current = review;
+        reviewDlgSetOpen(true);
+    }
+    const newReviewHandler = () => {
+        reviewToEditRef.current = undefined;
+        reviewDlgSetOpen(true);
+    }
+
+
+
     return(
         <PageContainer title="Movie Page" description="this is Movie page">
             <DashboardCard title="Movie Page">
@@ -63,12 +95,29 @@ export default function MovieDetailPage() {
                         <MovieDetailsUI movie={movie}/>
                     </Grid>
                     <Grid size={6}>
+                        <ReviewDlg open={reviewDlgOpen}
+                                   handleClose={reviewDlgHandleClose}
+                                   reviewToEdit={reviewToEditRef.current}/>
+
+                        <ConfirmDialog title={"Delete Review"}
+                                       content ={"Are you sure you want to delete Review?"}
+                                       open={open}
+                                       onConfirm={onDeleteConfirm}
+                                       handleClose={handleClose} />
+
+                        <Button variant="contained"
+                                type="button" onClick={newReviewHandler}
+                                sx={{ mb: 2 }}>New Review</Button>
+
                         {reviews.map(review => (
                             <ReviewUI
                                 key={review._id}
                                 review={review}
+                                editHandler={editHandler}
+                                handleShowDeleteDlg={handleShowDeleteDlg}
                             />
                         ))}
+
                     </Grid>
                 </Grid>
             </DashboardCard>

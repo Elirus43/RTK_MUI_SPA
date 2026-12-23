@@ -2,7 +2,6 @@ import {Review} from "@/lib/features/reviews/reviewApiSlice";
 import {Controller, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {ReviewFormData, ReviewSchema} from "@/lib/schema/reviewSchema";
-import {MovieFormData} from "@/lib/schema/movieSchema";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
@@ -10,6 +9,7 @@ import {Box, FormHelperText, Rating, TextField} from "@mui/material";
 import Button from "@mui/material/Button";
 import DialogActions from "@mui/material/DialogActions";
 import * as React from "react";
+import {useEffect, useRef} from "react";
 
 interface ReviewDlgProps {
     open: boolean,
@@ -22,7 +22,6 @@ export default function ReviewDlg({open, handleClose, reviewToEdit}: ReviewDlgPr
 {
     let defaultReviewValue = {
         _id: reviewToEdit?._id?? "",
-        // movie: reviewToEdit?.movie?? "",
         rating: reviewToEdit?.rating?? 0,
         review: reviewToEdit?.review?? ""
     }
@@ -38,6 +37,10 @@ export default function ReviewDlg({open, handleClose, reviewToEdit}: ReviewDlgPr
         defaultValues: defaultReviewValue
     });
 
+    useEffect(() => {
+        reset(defaultReviewValue);
+    }, [reviewToEdit]);
+
     const onSubmit = (data: ReviewFormData) => console.log("Review Data ", data);
     const onError = (errors: any) => console.log('Validation Failed ', errors);
 
@@ -49,7 +52,9 @@ export default function ReviewDlg({open, handleClose, reviewToEdit}: ReviewDlgPr
     return (
         <React.Fragment>
             <Dialog open={open} onClose={handleClose} fullWidth={true}>
-                <DialogTitle>Give Review</DialogTitle>
+                <DialogTitle>
+                    {reviewToEdit ? 'Edit Review' : 'New Review'}
+                </DialogTitle>
                 <DialogContent>
 
                     <form onSubmit={handleSubmit(onSubmit,onError)}>
@@ -61,20 +66,9 @@ export default function ReviewDlg({open, handleClose, reviewToEdit}: ReviewDlgPr
                                 />
                             </div>
 
-                            {/*<div>*/}
-                            {/*    <TextField*/}
-                            {/*        label="Title"*/}
-                            {/*        fullWidth*/}
-                            {/*        margin="normal"*/}
-                            {/*        {...register("movie")}*/}
-                            {/*        error={!!errors.movie}*/}
-                            {/*        helperText={errors.movie?.message}*/}
-                            {/*    />*/}
-                            {/*</div>*/}
-
                             <div>
                                 <TextField
-                                    label="Year"
+                                    label="Review"
                                     fullWidth
                                     margin="normal"
                                     {...register("review")}
@@ -108,7 +102,7 @@ export default function ReviewDlg({open, handleClose, reviewToEdit}: ReviewDlgPr
                             <DialogActions>
                                 <Button onClick={handleCancel}>Cancel</Button>
                                 <Button type="submit" variant="contained" color="primary">
-                                    Send
+                                    {reviewToEdit ? 'Update' : 'Send'}
                                 </Button>
                             </DialogActions>
                         </Box>
