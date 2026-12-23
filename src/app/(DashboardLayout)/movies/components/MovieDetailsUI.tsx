@@ -32,10 +32,6 @@ export default function MovieDetailsUI({
                             Genre:  {movie.genre?.toString()}
                         </Typography>
                     </CardContent>
-                    {/*<CardActions>*/}
-                    {/*    <Button size="small">Share</Button>*/}
-                    {/*    <Button size="small">Learn More</Button>*/}
-                    {/*</CardActions>*/}
                 </Card>
 
     </div>)

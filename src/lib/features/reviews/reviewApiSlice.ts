@@ -1,8 +1,6 @@
-import {Movie} from "@/lib/features/movies/movieApiSlice";
-
 export interface Review {
     _id?: string,
-    movie: Movie,
+    movie: string,
     rating: number,
     review: string,
 }

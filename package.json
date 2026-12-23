@@ -15,7 +15,7 @@
     "@emotion/server": "^11.11.0",
     "@emotion/styled": "^11.14.1",
     "@hookform/resolvers": "^7.0.22",
-    "@mui/icons-material": "^7.3.5",
+    "@mui/icons-material": "^7.3.11",
     "@mui/lab": "^7.0.1-beta.19",
     "@mui/material": "^7.3.5",
     "@mui/system": "^9.6.0",
