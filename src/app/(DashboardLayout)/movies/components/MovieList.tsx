@@ -13,7 +13,6 @@ import MovieDlg from "@/app/(DashboardLayout)/movies/components/MovieDlg";
 import * as React from "react";
 import useDialog from "@/app/(DashboardLayout)/components/hooks/useDialog";
 import {useRef} from "react";
-import {underline} from "next/dist/lib/picocolors";
 import {useRouter} from "next/navigation";
 
 const movies:Movie[] = [

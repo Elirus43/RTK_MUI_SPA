@@ -15,7 +15,7 @@ export interface Movie
     year:number,
     genre:string[],
 }
-const movieApiSlice  = todoApiSlice.injectEndpoints({
+export const movieApiSlice  = todoApiSlice.injectEndpoints({
     endpoints: (build) => ({
         getAllMovies: build.query <Movie[], undefined>({      // Query has given generics including two para (ApiResponse, Input)
             query: () => `/api/movies `,

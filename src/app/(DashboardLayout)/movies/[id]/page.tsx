@@ -1,7 +1,7 @@
 'use client';
 import DashboardCard from "@/app/(DashboardLayout)/components/shared/DashboardCard";
 import PageContainer from "@/app/(DashboardLayout)/components/container/PageContainer";
-import {useParams} from "next/navigation";
+import {useParams, useRouter} from "next/navigation";
 import MovieDetailsUI from "@/app/(DashboardLayout)/movies/components/MovieDetailsUI";
 import {Button, Grid} from "@mui/material";
 import {Review} from "@/lib/features/reviews/reviewApiSlice";
@@ -12,6 +12,7 @@ import ReviewDlg from "@/app/(DashboardLayout)/movies/components/ReviewDlg";
 import ConfirmDialog from "@/app/(DashboardLayout)/components/shared/ConfirmDialog";
 import {useEffect, useRef} from "react";
 import useDialog from "@/app/(DashboardLayout)/components/hooks/useDialog";
+import  {movieApiSlice} from "@/lib/features/movies/movieApiSlice";
 
 const movie:Movie =
     {
@@ -58,16 +59,22 @@ const reviews:Review[] = [
         ]
 
 export default function MovieDetailPage() {
-    const params = useParams(); // client side params requesting
+    const {id} = useParams<{id: string}>();
 
-    const reviewToDeleteRef = useRef<Review|undefined>(undefined);
-    const reviewToEditRef = useRef<Review|undefined>(undefined);
+    const {movie} = movieApiSlice.useGetAllMoviesQuery(undefined, {
+        selectFromResult: ({data}) => ({
+            movie: data?.find((movie) => movie._id === id),
+        })
+    })
 
+    const router = useRouter();
     const {open, setOpen, handleClose} = useDialog();
     const { open:reviewDlgOpen,
         setOpen: reviewDlgSetOpen,
         handleClose:reviewDlgHandleClose} = useDialog();
 
+    const reviewToDeleteRef = useRef<Review|undefined>(undefined);
+    const reviewToEditRef = useRef<Review|undefined>(undefined);
     const onDeleteConfirm = () => {
         console.log("Delete Confirm ", reviewToDeleteRef.current);
     }
@@ -85,14 +92,23 @@ export default function MovieDetailPage() {
         reviewDlgSetOpen(true);
     }
 
-
+    const handleBack = () => {
+        router.push("/movies ");
+    }
 
     return(
         <PageContainer title="Movie Page" description="this is Movie page">
             <DashboardCard title="Movie Page">
+
+                <Button variant="contained"
+                        type="button" onClick={handleBack}
+                        sx={{ mb: 2 }}>Back</Button>
+
                 <Grid container spacing={2}>
                     <Grid size={6}>
-                        <MovieDetailsUI movie={movie}/>
+                        {
+                            movie && <MovieDetailsUI movie={movie as Movie}/>
+                        }
                     </Grid>
                     <Grid size={6}>
                         <ReviewDlg open={reviewDlgOpen}

@@ -3,7 +3,6 @@
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
-import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
 import * as React from "react";
@@ -13,7 +12,6 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {useFieldArray, useForm} from "react-hook-form";
 import {Movie, useSaveMoviesMutation, useUpdateMoviesMutation} from "@/lib/features/movies/movieApiSlice";
 import {useEffect} from "react";
-import {useUpdateTodosMutation} from "@/lib/todos/todoApiSlice";
 
 
 interface MovieDlgProps {
