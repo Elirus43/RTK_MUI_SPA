@@ -6,7 +6,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
-import {Movie} from "@/lib/features/movies/movieApiSlice";
+import {Movie, useDeleteMoviesMutation} from "@/lib/features/movies/movieApiSlice";
 import {Button} from "@mui/material";
 import ConfirmDialog from "@/app/(DashboardLayout)/components/shared/ConfirmDialog";
 import MovieDlg from "@/app/(DashboardLayout)/movies/components/MovieDlg";
@@ -101,12 +101,17 @@ interface MovieListProps {
 export default function MovieList({movies}: MovieListProps) {
     const router = useRouter();
     const {open, setOpen, handleClose} = useDialog();   // for movieList
+    const [deleteMovie, deleteMovieResult] = useDeleteMoviesMutation();
 
     const movieToDeleteRef = useRef<Movie|undefined>(undefined);
     const movieToEditeRef = useRef<Movie|undefined>(undefined);
 
     const onDeleteConfirm = () => {
         console.log("Delete Confirm ", movieToDeleteRef.current);
+        deleteMovie(movieToDeleteRef.current as Movie)
+        .then(() => {
+            handleClose();
+        })
     }
     const handleShowDeleteDlg = (movie: Movie) => {
         movieToDeleteRef.current = movie;

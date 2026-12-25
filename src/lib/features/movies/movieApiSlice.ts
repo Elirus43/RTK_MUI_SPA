@@ -44,11 +44,55 @@ const movieApiSlice  = todoApiSlice.injectEndpoints({
                 }
             },
         }),
+        updateMovies: build.mutation<ApiResponse<Movie>, Movie>({
+            query: (movie:Movie) => ({
+                url: `/api/movies/${movie._id}`,
+                method: "PUT",
+                body: movie,
+            }),
+            // invalidatesTags: ["Todos"]
+
+            // Optimistic update
+            async onQueryStarted(movie, {dispatch, queryFulfilled} ) {
+                const updateResult = dispatch (
+                    movieApiSlice.util.updateQueryData('getAllMovies', undefined, (draft) => {
+                        return draft.map(mv => mv._id == movie._id ? movie : mv);
+                    })
+                )
+                try {
+                    await queryFulfilled
+                } catch {
+                    updateResult.undo()
+                }
+            },
+        }),
+        deleteMovies: build.mutation<ApiResponse<Movie>, Movie>({
+            query: (movie:Movie) => ({
+                url: `/api/movies/${movie._id}`,
+                method: "DELETE"
+            }),
+            // invalidatesTags: ["Todos"]
+
+            // Optimistic update
+            async onQueryStarted(movie, {dispatch, queryFulfilled} ) {
+                const deleteResult = dispatch (
+                    movieApiSlice.util.updateQueryData('getAllMovies', undefined, (draft) => {
+                        return draft.filter(mv => mv._id !== movie._id);
+                    })
+                )
+                try {
+                    await queryFulfilled
+                } catch {
+                    deleteResult.undo()
+                }
+            },
+        })
     }),
     overrideExisting: false,
 })
 export const {
     useGetAllMoviesQuery,
     useSaveMoviesMutation,
-    useDeleteTodosMutation,
-    useUpdateTodosMutation } = movieApiSlice;
+    useUpdateMoviesMutation,
+    useDeleteMoviesMutation,
+     } = movieApiSlice;

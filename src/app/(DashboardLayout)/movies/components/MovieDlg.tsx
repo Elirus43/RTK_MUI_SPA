@@ -11,8 +11,9 @@ import {Box, TextField} from "@mui/material";
 import {MovieFormData, MovieSchema} from "@/lib/schema/movieSchema";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useFieldArray, useForm} from "react-hook-form";
-import {Movie, useSaveMoviesMutation} from "@/lib/features/movies/movieApiSlice";
+import {Movie, useSaveMoviesMutation, useUpdateMoviesMutation} from "@/lib/features/movies/movieApiSlice";
 import {useEffect} from "react";
+import {useUpdateTodosMutation} from "@/lib/todos/todoApiSlice";
 
 
 interface MovieDlgProps {
@@ -34,6 +35,9 @@ function MovieFormToMovie(data: MovieFormData):Movie {
 
 export default function MovieDlg({open, handleClose, movieToEdit} : MovieDlgProps) {
     const [saveMovies, saveResult] = useSaveMoviesMutation();
+    const [updateMovies, updateMovieResult] = useUpdateMoviesMutation();
+
+
     let defaultGenre: Array<{ value: string }> = [];
     if (movieToEdit?.genre) {
         defaultGenre = movieToEdit?.genre.map(gen => ({value: gen}));
@@ -87,6 +91,9 @@ export default function MovieDlg({open, handleClose, movieToEdit} : MovieDlgProp
                 })
             } else {
                 console.log('Update Movie');
+                updateMovies(movie).then(() => {
+                    handleClose()
+                })
             }
         }
         ;
