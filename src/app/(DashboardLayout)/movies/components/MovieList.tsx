@@ -94,7 +94,11 @@ const movies:Movie[] = [
     }
 ]
 
-export default function MovieList() {
+interface MovieListProps {
+    movies:Movie[];
+}
+
+export default function MovieList({movies}: MovieListProps) {
     const router = useRouter();
     const {open, setOpen, handleClose} = useDialog();   // for movieList
 

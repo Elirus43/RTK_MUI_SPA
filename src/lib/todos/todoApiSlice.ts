@@ -15,7 +15,7 @@ export const todoApiSlice = createApi({
     refetchOnFocus: false,
     refetchOnReconnect: false,
     // Tag types are used for caching and invalidation.
-    tagTypes: ["Todos"],
+    tagTypes: ["Todos", "Movies"],
     endpoints: (build) => ({
         getTodos: build.query<ApiResponse<Todo[]>, undefined>({      // Query has given generics including two para (ApiResponse, Input)
             query: () => `/api/todos`,

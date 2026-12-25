@@ -4,8 +4,6 @@ import {
     useSaveTodosMutation,
     useUpdateTodosMutation
 } from "@/lib/todos/todoApiSlice";
-import styles from "@/app/components/quotes/Quotes.module.css";
-import {addTodo, deleteTodo, updateTodo} from "@/lib/todos/todoSlice";
 import {Todo, TodoEntry, TodoItem} from "@/app/(DashboardLayout)/rtk-query/component/TodoWithReducer";
 
 export default function TodoRtkQuery() {
