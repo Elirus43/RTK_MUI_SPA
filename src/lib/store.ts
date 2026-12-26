@@ -2,6 +2,7 @@ import type { Action, ThunkAction } from "@reduxjs/toolkit";
 import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import {todoSlice} from "@/lib/todos/todoSlice";
 import {todoApiSlice} from "@/lib/todos/todoApiSlice";
+import {movieApiSlice} from "@/lib/features/movies/movieApiSlice";
 
 // `combineSlices` automatically combines the reducers using
 // their `reducerPath`s, therefore we no longer need to call `combineReducers`.

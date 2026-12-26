@@ -11,11 +11,11 @@ export interface Todo
 
 export const todoApiSlice = createApi({
     baseQuery: fetchBaseQuery({ baseUrl: BASE_API }),
-    reducerPath: "todoApi",
+    reducerPath: "api",
     refetchOnFocus: false,
     refetchOnReconnect: false,
     // Tag types are used for caching and invalidation.
-    tagTypes: ["Todos", "Movies"],
+    tagTypes: ["Todos", "Movies", "Reviews"],
     endpoints: (build) => ({
         getTodos: build.query<ApiResponse<Todo[]>, undefined>({      // Query has given generics including two para (ApiResponse, Input)
             query: () => `/api/todos`,
