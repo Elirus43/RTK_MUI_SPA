@@ -4,7 +4,7 @@ import PageContainer from "@/app/(DashboardLayout)/components/container/PageCont
 import {useParams, useRouter} from "next/navigation";
 import MovieDetailsUI from "@/app/(DashboardLayout)/movies/components/MovieDetailsUI";
 import {Button, Grid} from "@mui/material";
-import {Review, useGetAllReviewsByMovieIdQuery} from "@/lib/features/reviews/reviewApiSlice";
+import {Review, useDeleteReviewsMutation, useGetAllReviewsByMovieIdQuery} from "@/lib/features/reviews/reviewApiSlice";
 import {Movie, useGetAllMoviesQuery} from "@/lib/features/movies/movieApiSlice";
 import ReviewUI from "@/app/(DashboardLayout)/movies/components/ReviewUI";
 import * as React from "react";
@@ -23,6 +23,8 @@ export default function MovieDetailPage() {
         })
     });
 
+    const [deleteReview, deleteReviewResult] = useDeleteReviewsMutation();
+
     const {data: reviews=[], isError, isLoading, isSuccess, refetch} = useGetAllReviewsByMovieIdQuery(id);
 
     const router = useRouter();
@@ -33,8 +35,10 @@ export default function MovieDetailPage() {
 
     const reviewToDeleteRef = useRef<Review|undefined>(undefined);
     const reviewToEditRef = useRef<Review|undefined>(undefined);
+
     const onDeleteConfirm = () => {
         console.log("Delete Confirm ", reviewToDeleteRef.current);
+        deleteReview(reviewToDeleteRef.current as Review);
     }
     const handleShowDeleteDlg = (review:Review) => {
         reviewToDeleteRef.current = review;

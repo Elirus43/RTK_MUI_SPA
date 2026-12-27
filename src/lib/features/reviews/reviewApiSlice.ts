@@ -60,27 +60,27 @@ export const reviewApiSlice  = todoApiSlice.injectEndpoints({
                 }
             },
         }),
-        // deleteMovies: build.mutation<ApiResponse<Movie>, Movie>({
-        //     query: (movie:Movie) => ({
-        //         url: `/api/movies/${movie._id}`,
-        //         method: "DELETE"
-        //     }),
-        //     // invalidatesTags: ["Todos"]
-        //
-        //     // Optimistic update
-        //     async onQueryStarted(movie, {dispatch, queryFulfilled} ) {
-        //         const deleteResult = dispatch (
-        //             movieApiSlice.util.updateQueryData('getAllMovies', undefined, (draft) => {
-        //                 return draft.filter(mv => mv._id !== movie._id);
-        //             })
-        //         )
-        //         try {
-        //             await queryFulfilled
-        //         } catch {
-        //             deleteResult.undo()
-        //         }
-        //     },
-        // })
+        deleteReviews: build.mutation<ApiResponse<Review>, Review>({
+            query: (review:Review) => ({
+                url: `/api/reviews/${review._id}`,
+                method: "DELETE"
+            }),
+            // invalidatesTags: ["Todos"]
+
+            // Optimistic update
+            async onQueryStarted(review, {dispatch, queryFulfilled} ) {
+                const deleteResult = dispatch (
+                    reviewApiSlice.util.updateQueryData('getAllReviewsByMovieId', review.movie, (draft) => {
+                        return draft.filter(mv => mv._id !== review._id);
+                    })
+                )
+                try {
+                    await queryFulfilled
+                } catch {
+                    deleteResult.undo()
+                }
+            },
+        })
     }),
     overrideExisting: true,
 });
@@ -88,5 +88,5 @@ export const {
     useGetAllReviewsByMovieIdQuery,
     useSaveReviewsMutation,
     useUpdateReviewsMutation,
-    // useDeleteMoviesMutation,
+    useDeleteReviewsMutation,
 } = reviewApiSlice;
