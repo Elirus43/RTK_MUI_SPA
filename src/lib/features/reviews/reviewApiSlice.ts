@@ -11,54 +11,55 @@ export interface Review {
 export const reviewApiSlice  = todoApiSlice.injectEndpoints({
     endpoints: (build) => ({
         getAllReviewsByMovieId: build.query <Review[], string>({
-            query: (movieId: string) => `/api/reviews/movies/${movieId} `,
+            query: (movieId: string) => `/api/reviews/movies/${movieId}`,
             transformResponse: (response: ApiResponse<Review[] >, ) : Array<Review> => response.data,
             providesTags: (result, error, id) => [{ type: "Reviews", id }],
         }),
-        // saveMovies: build.mutation<ApiResponse<Movie>, Movie>({
-        //     query: (movie:Movie) => ({
-        //         url: `/api/movies`,
-        //         method: "POST",
-        //         body: movie,
-        //     }),
+        saveReviews: build.mutation<ApiResponse<Review>, Review>({
+            query: (review:Review) => ({
+                url: `/api/reviews`,
+                method: "POST",
+                body: review,
+            }),
         //     // invalidatesTags: ["Todos"]
         //     // Optimistic update
-        //     async onQueryStarted(movie, {dispatch, queryFulfilled} ) {
-        //         try {
-        //             const {data: savedMovie} = await queryFulfilled
-        //             const saveResult = dispatch (
-        //                 movieApiSlice.util.updateQueryData('getAllMovies', undefined, (draft) => {
-        //                     draft.push(savedMovie.data);
-        //                     return draft
-        //                 }),
-        //             )
-        //         } catch {
-        //
-        //         }
-        //     },
-        // }),
-        // updateMovies: build.mutation<ApiResponse<Movie>, Movie>({
-        //     query: (movie:Movie) => ({
-        //         url: `/api/movies/${movie._id}`,
-        //         method: "PUT",
-        //         body: movie,
-        //     }),
-        //     // invalidatesTags: ["Todos"]
-        //
-        //     // Optimistic update
-        //     async onQueryStarted(movie, {dispatch, queryFulfilled} ) {
-        //         const updateResult = dispatch (
-        //             movieApiSlice.util.updateQueryData('getAllMovies', undefined, (draft) => {
-        //                 return draft.map(mv => mv._id == movie._id ? movie : mv);
-        //             })
-        //         )
-        //         try {
-        //             await queryFulfilled
-        //         } catch {
-        //             updateResult.undo()
-        //         }
-        //     },
-        // }),
+            async onQueryStarted(review, {dispatch, queryFulfilled} ) {
+                try {
+                    const {data: savedReview} = await queryFulfilled
+                    const saveResult = dispatch (
+                        reviewApiSlice.util.updateQueryData('getAllReviewsByMovieId', review.movie, (draft) => {
+                            draft.push(savedReview.data);
+                            return draft
+                        }),
+                    )
+                } catch(e) {
+                    console.log("Error ", e);
+                }
+            },
+        }),
+        updateReviews: build.mutation<ApiResponse<Review>, Review>({
+            query: (review:Review) => ({
+                url: `/api/reviews/${review._id}`,
+                method: "PUT",
+                body: review,
+            }),
+            // invalidatesTags: ["Todos"]
+
+            // Optimistic update
+            async onQueryStarted(review, {dispatch, queryFulfilled} ) {
+                const updateResult = dispatch (
+                    reviewApiSlice.util.updateQueryData('getAllReviewsByMovieId', review.movie, (draft) => {
+                        draft = draft.map(re => re._id == review._id ? review : re);
+                        return draft;
+                    })
+                )
+                try {
+                    await queryFulfilled
+                } catch {
+                    updateResult.undo()
+                }
+            },
+        }),
         // deleteMovies: build.mutation<ApiResponse<Movie>, Movie>({
         //     query: (movie:Movie) => ({
         //         url: `/api/movies/${movie._id}`,
@@ -81,11 +82,11 @@ export const reviewApiSlice  = todoApiSlice.injectEndpoints({
         //     },
         // })
     }),
-    overrideExisting: false,
-})
+    overrideExisting: true,
+});
 export const {
     useGetAllReviewsByMovieIdQuery,
-    // useSaveMoviesMutation,
-    // useUpdateMoviesMutation,
+    useSaveReviewsMutation,
+    useUpdateReviewsMutation,
     // useDeleteMoviesMutation,
 } = reviewApiSlice;

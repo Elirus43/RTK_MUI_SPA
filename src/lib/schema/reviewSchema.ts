@@ -5,13 +5,8 @@ export const ReviewSchema = z.object({
         .string()
         .optional(),
 
-    movie: z
-        .string()
-        .min(3, "Title must be at least 3 characters")
-        .max(40, "Title cannot exceed 20 characters"),
-
     rating: z.number()
-        .min(1, "Rating must be at least 3 characters")
+        .min(1, "Rating must be at least 1 characters")
         .max(5, "Rating cannot be exceed 5 characters"),
 
     review: z.string()

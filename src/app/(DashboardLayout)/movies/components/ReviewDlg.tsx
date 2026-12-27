@@ -1,4 +1,4 @@
-import {Review} from "@/lib/features/reviews/reviewApiSlice";
+import {Review, useSaveReviewsMutation, useUpdateReviewsMutation} from "@/lib/features/reviews/reviewApiSlice";
 import {Controller, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {ReviewFormData, ReviewSchema} from "@/lib/schema/reviewSchema";
@@ -15,12 +15,14 @@ interface ReviewDlgProps {
     open: boolean,
     handleClose: () => void,
     reviewToEdit?: Review;
+    movieId: string;
 }
 
-export default function ReviewDlg({open, handleClose, reviewToEdit}: ReviewDlgProps)
-
+export default function ReviewDlg({open, handleClose, reviewToEdit, movieId}: ReviewDlgProps)
 {
-    let defaultReviewValue = {
+    const [saveReview, saveReviewResult] = useSaveReviewsMutation();
+    const [updateReview, updateReviewResult] = useUpdateReviewsMutation();
+    const defaultReviewValue = {
         _id: reviewToEdit?._id?? "",
         rating: reviewToEdit?.rating?? 0,
         review: reviewToEdit?.review?? ""
@@ -41,7 +43,29 @@ export default function ReviewDlg({open, handleClose, reviewToEdit}: ReviewDlgPr
         reset(defaultReviewValue);
     }, [reviewToEdit]);
 
-    const onSubmit = (data: ReviewFormData) => console.log("Review Data ", data);
+    const onSubmit = (data: ReviewFormData) => {
+        console.log("Review data", data);
+        let review: Review = {
+            ...data,
+            movie:movieId,
+        }
+        if(!review._id)
+        {
+            //Save
+            delete review._id;
+            console.log('Save Review ',review);
+            saveReview(review);
+            handleClose();
+        }
+        else
+        {
+            // update
+            console.log('Update Review ',review);
+            updateReview(review);
+            handleClose();
+        }
+
+    }
     const onError = (errors: any) => console.log('Validation Failed ', errors);
 
     const handleCancel = () => {

@@ -88,7 +88,7 @@ export const movieApiSlice  = todoApiSlice.injectEndpoints({
             },
         })
     }),
-    overrideExisting: false,
+    overrideExisting: true,
 })
 export const {
     useGetAllMoviesQuery,

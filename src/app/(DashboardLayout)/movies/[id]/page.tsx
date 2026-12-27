@@ -70,6 +70,7 @@ export default function MovieDetailPage() {
                     </Grid>
                     <Grid size={6}>
                         <ReviewDlg open={reviewDlgOpen}
+                                   movieId={id}
                                    handleClose={reviewDlgHandleClose}
                                    reviewToEdit={reviewToEditRef.current}/>
 

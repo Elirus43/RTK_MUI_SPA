@@ -3,6 +3,7 @@ import {Button, Card, CardActions, CardContent, IconButton, Rating, Typography} 
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import * as React from "react";
+import {useState} from "react";
 
 interface ReviewUIProps {
     review: Review;
@@ -12,13 +13,16 @@ interface ReviewUIProps {
 
 export default function ReviewUI({review, editHandler, handleShowDeleteDlg} : ReviewUIProps)
 {
+    const [ratingValue, setRatingValue] = useState(review.rating);
     return(<>
         <Card sx={{ mb: 3 }}>
         <CardContent sx={{ pb: 1 }}>
             <Typography gutterBottom variant="h5" component="div">
                 {review.review}
             </Typography>
-            <Rating name="half-rating" defaultValue={review.rating} precision={1} />
+
+            <Rating name="half-rating" value={ratingValue}
+                    precision={1} readOnly  onChange={() => setRatingValue(ratingValue)}/>
         </CardContent>
         <CardActions sx={{ pt: 0 }}>
             <IconButton aria-label="edit" color="primary">
