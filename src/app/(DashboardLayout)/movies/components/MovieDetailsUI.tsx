@@ -1,7 +1,7 @@
 'use client';
 
 import {Movie} from "@/lib/features/movies/movieApiSlice";
-import {Button, Card, CardActions, CardContent, CardMedia, Grid, Typography} from "@mui/material";
+import { Card, CardContent, CardMedia, Grid, Typography} from "@mui/material";
 
 interface MovieDetailsUIProps {
     movie: Movie;
@@ -16,7 +16,7 @@ export default function MovieDetailsUI({
                     <CardMedia
                         sx={{ height: 370 }}
                         image="/images/dark_knight.jpg"
-                        title="green iguana"
+                        title="batman dark knight"
                     />
                     <CardContent>
                         <Typography gutterBottom variant="h5" component="div">

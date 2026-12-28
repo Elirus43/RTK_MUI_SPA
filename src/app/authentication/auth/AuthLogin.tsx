@@ -2,15 +2,16 @@ import React from "react";
 import {
   Box,
   Typography,
-  FormGroup,
-  FormControlLabel,
   Button,
   Stack,
-  Checkbox,
 } from "@mui/material";
-import Link from "next/link";
 
 import CustomTextField from "@/app/(DashboardLayout)/components/forms/theme-elements/CustomTextField";
+import {useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {AuthFormData, AuthSchema} from "@/lib/schema/authSchema";
+import {login} from "@/lib/features/auth/authSlice";
+import {useAppDispatch} from "@/lib/hooks";
 
 interface loginType {
   title?: string;
@@ -18,81 +19,96 @@ interface loginType {
   subtext?: React.ReactNode;
 }
 
-const AuthLogin = ({ title, subtitle, subtext }: loginType) => (
-  <>
-    {title ? (
-      <Typography fontWeight="700" variant="h2" mb={1}>
-        {title}
-      </Typography>
-    ) : null}
+const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
+  const onError = (errors: any) => console.log('Validation Failed ', errors);
+  const dispatch = useAppDispatch();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: {errors},
+  } = useForm<AuthFormData>({
+    resolver: zodResolver(AuthSchema),
+    mode: "onChange",
+  });
 
-    {subtext}
+  const onSubmit = (data: AuthFormData) => {
+    console.log("Auth Data ", data);
+    dispatch(login(data))
+        .unwrap()
+        .then(response => {
+          console.log("Login Response ", response)
+        });
+  }
+  return (
+      <>
+        {title ? (
+            <Typography fontWeight="700" variant="h2" mb={1}>
+              {title}
+            </Typography>
+        ) : null}
 
-    <Stack>
-      <Box>
-        <Typography
-          variant="subtitle1"
-          fontWeight={600}
-          component="label"
-          htmlFor="username"
-          mb="5px"
-        >
-          Username
-        </Typography>
-        <CustomTextField variant="outlined" fullWidth />
-      </Box>
-      <Box mt="25px">
-        <Typography
-          variant="subtitle1"
-          fontWeight={600}
-          component="label"
-          htmlFor="password"
-          mb="5px"
-        >
-          Password
-        </Typography>
-        <CustomTextField type="password" variant="outlined" fullWidth />
-      </Box>
-      <Stack
-        justifyContent="space-between"
-        direction="row"
-        alignItems="center"
-        my={2}
-      >
-        <FormGroup>
-          <FormControlLabel
-            control={<Checkbox defaultChecked />}
-            label="Remeber this Device"
-          />
-        </FormGroup>
-        <Typography
-          component={Link}
-          href="/"
-          fontWeight="500"
-          sx={{
-            textDecoration: "none",
-            color: "primary.main",
-          }}
-        >
-          Forgot Password ?
-        </Typography>
-      </Stack>
-    </Stack>
-    <Box>
-      <Button
-        color="primary"
-        variant="contained"
-        size="large"
-        fullWidth
-        component={Link}
-        href="/"
-        type="submit"
-      >
-        Sign In
-      </Button>
-    </Box>
-    {subtitle}
-  </>
-);
+        {subtext}
+
+        <Stack>
+          <form onSubmit={handleSubmit(onSubmit, onError)}>
+          <Box>
+            <Typography
+                variant="subtitle1"
+                fontWeight={600}
+                component="label"
+                htmlFor="username"
+                mb="5px"
+            >
+              Username
+            </Typography>
+            <CustomTextField variant="outlined"
+                             fullWidth
+                             {...register("username")}
+                             error={!!errors.username}
+                             helperText={errors.username?.message}/>
+          </Box>
+          <Box mt="25px">
+            <Typography
+                variant="subtitle1"
+                fontWeight={600}
+                component="label"
+                htmlFor="password"
+                mb="5px"
+            >
+              Password
+            </Typography>
+            <CustomTextField type="password"
+                             variant="outlined"
+                             fullWidth
+                             {...register("password")}
+                             error={!!errors.password}
+                             helperText={errors.password?.message}/>
+          </Box>
+          <Stack
+              justifyContent="space-between"
+              direction="row"
+              alignItems="center"
+              my={2}
+          >
+            <Box>
+              <Button
+                  color="primary"
+                  variant="contained"
+                  size="large"
+                  fullWidth
+                  type="submit"
+              >
+                Log In
+              </Button>
+            </Box>
+          </Stack>
+          </form>
+        </Stack>
+
+        {subtitle}
+      </>)
+};
 
 export default AuthLogin;
