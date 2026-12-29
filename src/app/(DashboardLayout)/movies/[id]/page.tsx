@@ -13,8 +13,9 @@ import ConfirmDialog from "@/app/(DashboardLayout)/components/shared/ConfirmDial
 import {useEffect, useRef} from "react";
 import useDialog from "@/app/(DashboardLayout)/components/hooks/useDialog";
 import  {movieApiSlice} from "@/lib/features/movies/movieApiSlice";
+import withAuth from "@/lib/features/auth/withAuth";
 
-export default function MovieDetailPage() {
+function MovieDetailPage() {
     const {id} = useParams<{id: string}>();
 
     const {movie} = movieApiSlice.useGetAllMoviesQuery(undefined, {
@@ -103,3 +104,5 @@ export default function MovieDetailPage() {
         </PageContainer>
     );
 }
+const AuthMovieDetail = withAuth(MovieDetailPage);
+export default AuthMovieDetail;

@@ -5,8 +5,9 @@ import MovieList from "@/app/(DashboardLayout)/movies/components/MovieList";
 import * as React from "react";
 import {useGetAllMoviesQuery, useSaveMoviesMutation} from "@/lib/features/movies/movieApiSlice";
 import useAuth from "@/lib/hooks/useAuth";
+import withAuth from "@/lib/features/auth/withAuth";
 
-export default function RTKQueryPage() {
+function MoviesPage() {
     const isLogin = useAuth();
     const {data: movies=[], isError, isLoading, isSuccess, refetch} = useGetAllMoviesQuery(undefined, {
         skip: !isLogin,
@@ -21,3 +22,5 @@ export default function RTKQueryPage() {
         </PageContainer>
     );
 }
+const AuthMovies = withAuth(MoviesPage);
+export default AuthMovies;
