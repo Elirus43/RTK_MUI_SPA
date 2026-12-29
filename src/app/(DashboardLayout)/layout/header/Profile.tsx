@@ -12,6 +12,11 @@ import {
 } from "@mui/material";
 
 import { IconListCheck, IconMail, IconUser } from "@tabler/icons-react";
+import {useRouter} from "next/navigation";
+import {useAppDispatch} from "@/lib/hooks";
+import {logout} from "@/lib/features/auth/authSlice";
+import {todoApiSlice} from "@/lib/todos/todoApiSlice";
+import {store} from "next/dist/build/output/store";
 
 const Profile = () => {
   const [anchorEl2, setAnchorEl2] = useState(null);
@@ -21,6 +26,14 @@ const Profile = () => {
   const handleClose2 = () => {
     setAnchorEl2(null);
   };
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    dispatch(logout());
+    dispatch(todoApiSlice.util.resetApiState());
+    router.replace('/authentication/login');
+  }
 
   return (
     <Box>
@@ -83,11 +96,11 @@ const Profile = () => {
         </MenuItem>
         <Box mt={1} py={1} px={2}>
           <Button
-            href="/authentication/login"
             variant="outlined"
             color="primary"
-            component={Link}
             fullWidth
+            type="button"
+            onClick={handleLogout}
           >
             Logout
           </Button>

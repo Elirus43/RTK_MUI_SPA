@@ -3,11 +3,11 @@ import {BASE_API} from "@/util/config";
 import {AuthFormData} from "@/lib/schema/authSchema";
 
 export interface AuthState {
-    token?: string
+    token?: string | null;
 }
 
 const initialState: AuthState = {
-    token: '',
+    token: null,
 }
 
 export const authSlice = createAppSlice({
@@ -20,7 +20,7 @@ export const authSlice = createAppSlice({
             },
         ),
         login: create.asyncThunk(
-            async (user:AuthFormData) => {
+            async (user:AuthFormData, {rejectWithValue}) => {
                 console.log("API login")
                 const response = await fetch(BASE_API + `/api/users/login`, {
                     method: 'POST',
@@ -31,6 +31,10 @@ export const authSlice = createAppSlice({
                     body: JSON.stringify(user),
                 });
                 const json = await response.json();
+                if(!json?.token)
+                {
+                    return rejectWithValue(json);
+                }
                 console.log("API Login ", json)
                 return json;
             },
@@ -40,12 +44,12 @@ export const authSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log("Successful state ", action)
-                    state.token = action.payload.token;
+                    state.token = action.payload?.token;
                 },
-                rejected: (state) => {
-                    console.log("Rejected state")
-                    state.token = undefined;
-                },
+                rejected: (state, action) => {
+                    console.log("Rejected state", action.payload);
+                    state.token = null;
+                }
             },
         ),
     }),
