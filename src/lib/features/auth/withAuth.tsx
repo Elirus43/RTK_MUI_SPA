@@ -4,17 +4,19 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import {usePathname, useRouter} from 'next/navigation';
 import useAuth from '@/lib/hooks/useAuth';
 
 export default function withAuth(Component: React.ComponentType<any>) {
     return function AuthComponent(props: any) {
+        const path = usePathname()
         const auth = useAuth();
         const router = useRouter();
 
         useEffect(() => {
             if (!auth) {
-                router.replace('/authentication/login');
+                console.log("Path ", path);
+                router.push('/authentication/login?redirectUrl=' + path);
             }
         }, [auth, router]);
 

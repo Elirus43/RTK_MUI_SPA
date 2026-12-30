@@ -12,7 +12,7 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {AuthFormData, AuthSchema} from "@/lib/schema/authSchema";
 import {login} from "@/lib/features/auth/authSlice";
 import {useAppDispatch} from "@/lib/hooks";
-import {useRouter} from "next/navigation";
+import {useRouter, useSearchParams} from "next/navigation";
 
 interface loginType {
   title?: string;
@@ -24,6 +24,8 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
   const onError = (errors: any) => console.log('Validation Failed ', errors);
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl  = searchParams.get('redirectUrl');
 
   const {
     register,
@@ -42,7 +44,7 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
         .unwrap()
         .then(response => {
           console.log("Login Response ", response)
-          router.push("/"); 
+          router.push(redirectUrl ?? "/");
         });
   }
   return (
