@@ -5,6 +5,7 @@ import Link from 'next/link';
 // components
 import Profile from './Profile';
 import { IconBellRinging, IconMenu } from '@tabler/icons-react';
+import useAuth from "@/lib/hooks/useAuth";
 
 interface ItemType {
   toggleMobileSidebar:  (event: React.MouseEvent<HTMLElement>) => void;
@@ -29,6 +30,8 @@ const Header = ({toggleMobileSidebar}: ItemType) => {
     width: '100%',
     color: theme.palette.text.secondary,
   }));
+
+  const isAuth = useAuth();
 
   return (
     <AppBarStyled position="sticky" color="default">
@@ -61,12 +64,23 @@ const Header = ({toggleMobileSidebar}: ItemType) => {
 
         </IconButton>
         <Box flexGrow={1} />
-        <Stack spacing={1} direction="row" alignItems="center">
-          <Button variant="contained" component={Link} href="/authentication/login"   disableElevation color="primary" >
-            Login
-          </Button>
-          <Profile />
-        </Stack>
+        {
+            !isAuth &&
+            <Stack spacing={1} direction="row" alignItems="center">
+              {
+                <Button variant="contained" component={Link} href="/authentication/login"   disableElevation color="primary" >
+                  Login
+                </Button>
+              }
+            </Stack>
+        }
+        {
+            isAuth && <Profile />
+        }
+
+
+
+
       </ToolbarStyled>
     </AppBarStyled>
   );
